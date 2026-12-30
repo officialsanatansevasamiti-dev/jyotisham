@@ -3,25 +3,21 @@ declare(strict_types=1);
 
 namespace Jyotisham\Engine;
 
-use DateTimeImmutable;
-use DateTimeZone;
-
 /**
  * Pure PHP 8.1+ High-Precision Astronomical Engine (Drik Ganita)
  *
  * Implements Meeus "Astronomical Algorithms" (2nd Ed.):
- *  - Ch. 7  : Exact Julian Day (UT & TT with Espenak/Meeus ΔT)
- *  - Ch. 12 : Greenwich Apparent Sidereal Time (GAST)
- *  - Ch. 22 : Nutation (Δψ, Δε) & Mean/True Obliquity of the Ecliptic
- *  - Ch. 25 : Apparent Geocentric Solar Longitude (aberration + nutation)
+ *  - Ch. 7     : Exact Julian Day (UT & TT with Espenak/Meeus ΔT)
+ *  - Ch. 12    : Greenwich Apparent Sidereal Time (GAST)
+ *  - Ch. 22    : Nutation (Δψ, Δε) & Mean/True Obliquity of the Ecliptic
+ *  - Ch. 25    : Apparent Geocentric Solar Longitude (aberration + nutation)
  *  - Ch. 31-33 : JPL/Standish Keplerian + Perturbation Planetary Ephemeris
- *  - Ch. 47 : ELP2000-82 Lunar Longitude (60-term Σl series) & True/Mean Lunar Node
- *  - Ch. 48 : Lunar Phase Angle & Illumination
+ *  - Ch. 47    : ELP2000-82 Lunar Longitude (59-term Σl series) & True/Mean Lunar Node
+ *  - Ch. 48    : Lunar Phase Angle & Illumination
  *  - Exact Sunrise/Sunset (zenith 90.8333° upper limb + atmospheric refraction)
  *  - Exact Moonrise/Moonset (horizontal parallax + refraction altitude search)
  *  - Dynamic Lahiri Chitrapaksha Ayanamsha (IAE / SE_SIDM_LAHIRI)
  *  - Bisection Root-Finder (< 1 second precision)
- *  - DST-Safe Dual Time Formatter (Standard Local Time + Vedic Ghati/Pal/Vipal)
  */
 final class Astronomy
 {
@@ -29,7 +25,7 @@ final class Astronomy
     private const R2D = 57.29577951308232;    // 180 / M_PI
 
     /**
-     * Full 60 periodic longitude terms (D, M, M', F, coeff in 1e-6 deg) — Meeus Table 47.A
+     * 59 periodic longitude terms (D, M, M', F, coeff in 1e-6 deg) — Meeus Table 47.A
      */
     private const MOON_L_TERMS = [
         [0,  0,  1,  0, 6288774], [2,  0, -1,  0, 1274027], [2,  0,  0,  0,  658314],
@@ -101,16 +97,6 @@ final class Astronomy
             $d += 360.0;
         }
         return $d;
-    }
-
-    public static function isValidTimezone(string $tz): bool
-    {
-        try {
-            new DateTimeZone($tz);
-            return true;
-        } catch (\Throwable) {
-            return false;
-        }
     }
 
     /**
@@ -226,7 +212,7 @@ final class Astronomy
 
     /**
      * Apparent geocentric tropical ecliptic longitude of the Moon (True Equinox of Date)
-     * Full 60-term ELP2000-82 Σl series — Meeus Ch. 47.
+     * 59-term ELP2000-82 Σl series — Meeus Ch. 47.
      */
     public static function getMoonTropicalLon(float $unixSec): float
     {
@@ -535,7 +521,7 @@ final class Astronomy
     }
 
     /**
-     * Exact local Sunrise, Sunset, Moonrise, or Moonset inside `[midStartUnix, midEndUnix)`.
+     * Exact local Sunrise, Sunset, Moonrise, or Moonset between midStartUnix and midEndUnix.
      *  - Sun target altitude : -0.8333° (upper limb + standard atmospheric refraction)
      *  - Moon target altitude: +0.125°  (parallax ~0.95° minus refraction 0.57° minus semidiameter 0.26°)
      *
@@ -772,126 +758,4 @@ final class Astronomy
         return $unixSec + 29.53059 * 86400.0;
     }
 
-    // --- TIMEZONE & DUAL TIME FORMATTING (DST-SAFE via PHP DateTimeZone) ---
-
-    public static function getLocalMidnightUnix(string $dateStr, string $tz): float
-    {
-        $dt = new DateTimeImmutable($dateStr . ' 00:00:00', new DateTimeZone($tz));
-        return (float) $dt->getTimestamp();
-    }
-
-    public static function addDaysToDateStr(string $dateStr, int $days): string
-    {
-        $dt = new DateTimeImmutable($dateStr . ' 12:00:00', new DateTimeZone('UTC'));
-        $mod = $days >= 0 ? "+{$days} days" : "{$days} days";
-        return $dt->modify($mod)->format('Y-m-d');
-    }
-
-    public static function getLocalDateStr(float $unixSec, string $tz): string
-    {
-        return (new DateTimeImmutable('@' . (int) round($unixSec)))
-            ->setTimezone(new DateTimeZone($tz))
-            ->format('Y-m-d');
-    }
-
-    public static function getLocalWeekday(float $unixSec, string $tz): int
-    {
-        // 'w' returns 0 (Sunday) through 6 (Saturday)
-        return (int) (new DateTimeImmutable('@' . (int) round($unixSec)))
-            ->setTimezone(new DateTimeZone($tz))
-            ->format('w');
-    }
-
-    /**
-     * @return array{vedic:string, vedicElapsed:string}
-     */
-    public static function formatVedicFromSeconds(int $elapsedSeconds): array
-    {
-        $isNeg = $elapsedSeconds < 0;
-        $modSec = (($elapsedSeconds % 86400) + 86400) % 86400;
-        $displaySec = $isNeg ? $modSec : $elapsedSeconds;
-
-        $totalVipals = (int) floor($displaySec / 0.4);
-        $ghatis = intdiv($totalVipals, 3600);
-        $rem = $totalVipals % 3600;
-        $pals = intdiv($rem, 60);
-        $vipals = $rem % 60;
-
-        $hh = intdiv($displaySec, 3600);
-        $mm = intdiv($displaySec % 3600, 60);
-        $ss = $displaySec % 60;
-
-        return [
-            'vedic' => sprintf('%02d घटी %02d पल %02d विपल', $ghatis, $pals, $vipals),
-            'vedicElapsed' => ($isNeg ? '-' : '') . sprintf('%02d:%02d:%02d', $hh, $mm, $ss),
-        ];
-    }
-
-    /**
-     * @return array{
-     *   standard:string, iso:string, utcIso:string,
-     *   vedic:string, vedicElapsed:string, elapsedSeconds:int,
-     *   nextDay:bool, prevDay:bool, localDate:string, label:string
-     * }
-     */
-    public static function formatDualTime(float $unixSec, float $sunriseUnix, string $tz, string $baseDateStr): array
-    {
-        $dt = (new DateTimeImmutable('@' . (int) round($unixSec)))->setTimezone(new DateTimeZone($tz));
-        $standard = $dt->format('h:i:s A');
-        $iso = $dt->format('c');
-        $utcIso = gmdate('Y-m-d\TH:i:s\Z', (int) round($unixSec));
-        $localDate = $dt->format('Y-m-d');
-        $nextDay = $localDate > $baseDateStr;
-        $prevDay = $localDate < $baseDateStr;
-
-        $elapsedSeconds = (int) round($unixSec - $sunriseUnix);
-        $vedicFmt = self::formatVedicFromSeconds($elapsedSeconds);
-        $label = $nextDay ? "{$standard} (अगले दिन)" : ($prevDay ? "{$standard} (पिछले दिन)" : $standard);
-
-        return [
-            'standard'       => $standard,
-            'iso'            => $iso,
-            'utcIso'         => $utcIso,
-            'vedic'          => $vedicFmt['vedic'],
-            'vedicElapsed'   => $vedicFmt['vedicElapsed'],
-            'elapsedSeconds' => $elapsedSeconds,
-            'nextDay'        => $nextDay,
-            'prevDay'        => $prevDay,
-            'localDate'      => $localDate,
-            'label'          => $label,
-        ];
-    }
-
-    /**
-     * @return array{standard:string, vedic:string}
-     */
-    public static function formatDuration(float $durationSec): array
-    {
-        $totalSec = max(0, (int) round($durationSec));
-        $h = intdiv($totalSec, 3600);
-        $m = intdiv($totalSec % 3600, 60);
-        $s = $totalSec % 60;
-        $v = self::formatVedicFromSeconds($totalSec);
-        return [
-            'standard' => sprintf('%02d:%02d:%02d', $h, $m, $s),
-            'vedic'    => $v['vedic'],
-        ];
-    }
-
-    public static function formatDegMinSec(float $deg): string
-    {
-        $d = (int) floor($deg);
-        $remM = ($deg - $d) * 60.0;
-        $m = (int) floor($remM);
-        $s = (int) round(($remM - $m) * 60.0);
-        if ($s === 60) {
-            $s = 0;
-            $m++;
-        }
-        if ($m === 60) {
-            $m = 0;
-            $d++;
-        }
-        return sprintf("%d° %02d' %02d\"", $d, $m, $s);
-    }
 }

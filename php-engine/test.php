@@ -2,9 +2,9 @@
 declare(strict_types=1);
 
 /**
- * CLI & Browser Verification Test Suite for Pure PHP 8.1+ Drik Panchang Engine
+ * CLI & Browser Verification Test Suite for Pure PHP 8.1+ Drik Panchang Engine (v4.0)
  * Run via CLI: php test.php
- * Or visit : https://jyotisham.dgmine.in/engine/test.php
+ * Or visit : https://jyotisham.dgmine.in/test.php
  */
 
 $isCli = PHP_SAPI === 'cli';
@@ -12,13 +12,25 @@ if (!$isCli) {
     header('Content-Type: text/plain; charset=UTF-8');
 }
 
+require_once __DIR__ . '/src/Core/Response.php';
+require_once __DIR__ . '/src/Core/Cache.php';
 require_once __DIR__ . '/src/Engine/Constants.php';
+require_once __DIR__ . '/src/Engine/TimeSystem.php';
 require_once __DIR__ . '/src/Engine/Astronomy.php';
+require_once __DIR__ . '/src/Engine/Lagna.php';
+require_once __DIR__ . '/src/Engine/Muhurat.php';
+require_once __DIR__ . '/src/Engine/Special.php';
 require_once __DIR__ . '/src/Engine/Locations.php';
 require_once __DIR__ . '/src/Engine/Panchang.php';
 
+use Jyotisham\Core\Cache;
+use Jyotisham\Core\Response;
+use Jyotisham\Engine\Lagna;
 use Jyotisham\Engine\Locations;
+use Jyotisham\Engine\Muhurat;
 use Jyotisham\Engine\Panchang;
+use Jyotisham\Engine\Special;
+use Jyotisham\Engine\TimeSystem;
 
 $passed = 0;
 $failed = 0;
@@ -52,8 +64,44 @@ function assertDualTime(mixed $dt, string $label): void
     assertTrue(isset($dt['nextDay']) && is_bool($dt['nextDay']), "{$label}.nextDay missing");
 }
 
-echo "=== JYOTISHAM PHP 8.1+ DRIK PANCHANG ENGINE — AUDIT SUITE ===\n";
+echo "=== JYOTISHAM PHP 8.1+ DRIK PANCHANG ENGINE v4.0 — AUDIT SUITE ===\n";
 echo "PHP Version: " . PHP_VERSION . "\n\n";
+
+echo ">> Core & Module Wiring\n";
+check('Config & Core classes loadable', function (): void {
+    $cfg = require __DIR__ . '/config.php';
+    assertTrue(is_array($cfg) && ($cfg['version'] ?? '') === '4.0.0-php', 'Unexpected config version');
+    assertTrue(class_exists(Response::class), 'Response class missing');
+    assertTrue(class_exists(Cache::class), 'Cache class missing');
+    assertTrue(class_exists(TimeSystem::class), 'TimeSystem class missing');
+    assertTrue(class_exists(Lagna::class), 'Lagna class missing');
+    assertTrue(class_exists(Muhurat::class), 'Muhurat class missing');
+    assertTrue(class_exists(Special::class), 'Special class missing');
+});
+
+check('Cache write/read round-trip in temp dir', function (): void {
+    $tmpDir = sys_get_temp_dir() . '/jyotisham_test_' . bin2hex(random_bytes(4));
+    $cache = new Cache($tmpDir, 60, true);
+    $cache->set('test|key', ['ok' => true, 'n' => 42]);
+    $hit = $cache->get('test|key');
+    assertTrue(is_array($hit) && ($hit['n'] ?? null) === 42, 'Cache read mismatch');
+    assertTrue($cache->count() === 1, 'Cache count mismatch');
+    foreach (@glob($tmpDir . '/*') ?: [] as $f) {
+        @unlink($f);
+    }
+    @rmdir($tmpDir);
+});
+
+check('TimeSystem timezone validation & Vedic clock math', function (): void {
+    assertTrue(TimeSystem::isValidTimezone('Asia/Kolkata'), 'Asia/Kolkata should be valid');
+    assertTrue(TimeSystem::isValidTimezone('America/New_York'), 'America/New_York should be valid');
+    assertTrue(!TimeSystem::isValidTimezone('Mars/Olympus'), 'Mars/Olympus should be invalid');
+    $v = TimeSystem::formatVedic(1440); // exactly 1 Ghati (24 min)
+    assertTrue($v['vedic'] === '01 घटी 00 पल 00 विपल', "Expected 1 Ghati, got {$v['vedic']}");
+    assertTrue(TimeSystem::dms(24.5) === "24° 30' 00\"", 'DMS format mismatch');
+});
+
+echo "\n";
 
 $cases = [
     ['name' => 'Morena, MP (India)', 'date' => '2026-12-30', 'lat' => 26.50, 'lon' => 78.00,  'tz' => 'Asia/Kolkata'],
@@ -107,15 +155,24 @@ foreach ($cases as $tc) {
     echo "\n";
 }
 
-echo ">> Monthly Panchak Scan: 2026-12 (Morena, MP)\n";
-$panchak = Panchang::panchak('2026-12', 26.50, 78.00, 'Asia/Kolkata');
+echo ">> Weekly Rahu Kaal Scan: 2026-12-30 (Morena, MP)\n";
+$rahuWeek = Special::rahuWeek('2026-12-30', 26.50, 78.00, 'Asia/Kolkata');
+check('RahuWeek returns 7 days (Sunday..Saturday)', function () use ($rahuWeek): void {
+    assertTrue(count($rahuWeek) === 7, 'Count != 7');
+    assertTrue($rahuWeek[0]['weekday'] === 'Sunday', 'First day != Sunday');
+    assertTrue($rahuWeek[6]['weekday'] === 'Saturday', 'Last day != Saturday');
+    assertDualTime($rahuWeek[3]['rahuKaal']['start'], 'rahuWeek[3].rahuKaal.start');
+});
+
+echo "\n>> Monthly Panchak Scan: 2026-12 (Morena, MP)\n";
+$panchak = Special::panchak('2026-12', 26.50, 78.00, 'Asia/Kolkata');
 foreach ($panchak as $p) {
     echo "   {$p['type']} | {$p['startDate']} ({$p['startWeekdayHi']}) {$p['start']['standard']} -> {$p['endDate']} ({$p['endWeekdayHi']}) {$p['end']['standard']} | {$p['durationHours']}h\n";
 }
 check('Panchak 2026-12 valid', fn() => assertTrue(count($panchak) >= 1 && $panchak[0]['durationHours'] > 95 && $panchak[0]['durationHours'] < 140, 'Invalid panchak'));
 
 echo "\n>> Monthly Bhadra Scan: 2026-12 (Morena, MP)\n";
-$bhadra = Panchang::bhadra('2026-12', 26.50, 78.00, 'Asia/Kolkata');
+$bhadra = Special::bhadra('2026-12', 26.50, 78.00, 'Asia/Kolkata');
 foreach ($bhadra as $b) {
     echo "   {$b['date']} ({$b['weekdayHi']}) {$b['start']['standard']} -> {$b['endDate']} {$b['end']['standard']} | {$b['tithiHi']} | Vaas: {$b['vaas']} | {$b['durationHours']}h\n";
 }

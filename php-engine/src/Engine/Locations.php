@@ -179,7 +179,7 @@ final class Locations
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_TIMEOUT        => $this->nominatimTimeout,
             CURLOPT_CONNECTTIMEOUT => 3,
-            CURLOPT_HTTPHEADER     => ['User-Agent: JyotishamDrikPanchangPHP/3.0 (https://jyotisham.dgmine.in/engine)'],
+            CURLOPT_HTTPHEADER     => ['User-Agent: JyotishamDrikPanchangPHP/4.0 (https://jyotisham.dgmine.in)'],
             CURLOPT_SSL_VERIFYPEER => true,
         ]);
         $resp = curl_exec($ch);
@@ -241,7 +241,7 @@ final class Locations
                 $bestTz = (string) ($item['tz'] ?? '');
             }
         }
-        if ($bestTz !== null && $bestTz !== '' && $bestDist <= 1000.0 && Astronomy::isValidTimezone($bestTz)) {
+        if ($bestTz !== null && $bestTz !== '' && $bestDist <= 1000.0 && TimeSystem::isValidTimezone($bestTz)) {
             return $bestTz;
         }
 
