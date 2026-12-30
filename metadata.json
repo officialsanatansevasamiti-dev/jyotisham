@@ -1,0 +1,6 @@
+{
+  "name": "Vedic Panchang Calculation Engine & REST API",
+  "description": "Production-grade Vedic Panchang Calculation Engine & REST API with Drik Ganita, Lahiri Ayanamsha, dual time system, worldwide locations, and frontend dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
