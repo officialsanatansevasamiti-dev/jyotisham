@@ -95,7 +95,7 @@ export function createPanchangRouter(): Router {
   const router = Router();
 
   /**
-   * GET /panchang/health
+   * GET /engine/health
    */
   router.get('/health', (_req: Request, res: Response) => {
     const now = new Date();
@@ -115,7 +115,7 @@ export function createPanchangRouter(): Router {
   });
 
   /**
-   * GET /panchang/locations/search?q=<query>&limit=25
+   * GET /engine/locations/search?q=<query>&limit=25
    */
   router.get('/locations/search', async (req: Request, res: Response) => {
     try {
@@ -135,7 +135,7 @@ export function createPanchangRouter(): Router {
   });
 
   /**
-   * GET /panchang/daily?date=YYYY-MM-DD&lat=...&lon=...&tz=...&name=...
+   * GET /engine/daily?date=YYYY-MM-DD&lat=...&lon=...&tz=...&name=...
    */
   router.get('/daily', (req: Request, res: Response) => {
     try {
@@ -170,7 +170,7 @@ export function createPanchangRouter(): Router {
   });
 
   /**
-   * GET /panchang/rahu-week?date=YYYY-MM-DD&lat=...&lon=...&tz=...
+   * GET /engine/rahu-week?date=YYYY-MM-DD&lat=...&lon=...&tz=...
    * Returns Sunday–Saturday Rahu Kaal with BOTH Standard and Vedic times.
    */
   router.get('/rahu-week', (req: Request, res: Response) => {
@@ -218,7 +218,7 @@ export function createPanchangRouter(): Router {
   });
 
   /**
-   * GET /panchang/panchak?month=YYYY-MM&lat=...&lon=...&tz=...
+   * GET /engine/panchak?month=YYYY-MM&lat=...&lon=...&tz=...
    */
   router.get('/panchak', (req: Request, res: Response) => {
     try {
@@ -247,7 +247,7 @@ export function createPanchangRouter(): Router {
   });
 
   /**
-   * GET /panchang/bhadra?month=YYYY-MM&lat=...&lon=...&tz=...
+   * GET /engine/bhadra?month=YYYY-MM&lat=...&lon=...&tz=...
    */
   router.get('/bhadra', (req: Request, res: Response) => {
     try {

@@ -17,7 +17,7 @@ async function startServer() {
   const defaultOrigins = [
     'https://shrisanatanam.com',
     'https://www.shrisanatanam.com',
-    'https://engine.jyotisham.dgmine.in',
+    'https://jyotisham.dgmine.in',
     'http://localhost:3000',
     'http://localhost:5173'
   ];
@@ -45,7 +45,7 @@ async function startServer() {
   app.use(express.json());
 
   // Mount the Vedic Panchang Calculation Engine REST API
-  app.use('/panchang', createPanchangRouter());
+  app.use('/engine', createPanchangRouter());
 
   // Vite development middleware or static production serving
   const distDir = path.join(__dirname, 'dist');
@@ -65,8 +65,8 @@ async function startServer() {
     app.get('/', (_req, res) => {
       res.json({
         service: 'Jyotisham Drik Panchang Calculation Engine & REST API',
-        health: '/panchang/health',
-        daily: '/panchang/daily?date=2026-12-30&lat=26.50&lon=78.00&tz=Asia/Kolkata'
+        health: '/engine/health',
+        daily: '/engine/daily?date=2026-12-30&lat=26.50&lon=78.00&tz=Asia/Kolkata'
       });
     });
   }

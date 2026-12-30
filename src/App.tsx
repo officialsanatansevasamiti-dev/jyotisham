@@ -20,7 +20,7 @@ interface LocationItem {
 const INTEGRATION_SNIPPET = `<!-- Drop-in Patch for https://shrisanatanam.com/vedic-astrology-&-guidance/daily-panchang -->
 <script>
 (function () {
-  const PANCHANG_API = "https://engine.jyotisham.dgmine.in/panchang";
+  const PANCHANG_API = "https://jyotisham.dgmine.in/engine";
 
   // 1) Replace hardcoded DIST search with worldwide Hindi/English search API
   window.searchLocations = async function (query, limit = 25) {
@@ -177,7 +177,7 @@ export default function App() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(`/panchang/locations/search?q=${encodeURIComponent(searchQuery)}&limit=15`, { signal: controller.signal })
+    fetch(`/engine/locations/search?q=${encodeURIComponent(searchQuery)}&limit=15`, { signal: controller.signal })
       .then(res => res.json())
       .then(json => { if (json.success) setLocations(json.data); })
       .catch(() => {});
@@ -194,7 +194,7 @@ export default function App() {
       tz: selectedLoc.tz,
       name: `${selectedLoc.nameHi} (${selectedLoc.nameEn})`
     });
-    fetch(`/panchang/daily?${params}`)
+    fetch(`/engine/daily?${params}`)
       .then(res => res.json())
       .then(json => {
         if (json.success) setPanchangData(json.data);
@@ -210,11 +210,11 @@ export default function App() {
   useEffect(() => {
     const month = date.slice(0, 7);
     const q = `lat=${selectedLoc.lat}&lon=${selectedLoc.lon}&tz=${encodeURIComponent(selectedLoc.tz)}`;
-    fetch(`/panchang/panchak?month=${month}&${q}`)
+    fetch(`/engine/panchak?month=${month}&${q}`)
       .then(r => r.json()).then(j => { if (j.success) setPanchakData(j.data); }).catch(() => {});
-    fetch(`/panchang/bhadra?month=${month}&${q}`)
+    fetch(`/engine/bhadra?month=${month}&${q}`)
       .then(r => r.json()).then(j => { if (j.success) setBhadraData(j.data); }).catch(() => {});
-    fetch(`/panchang/rahu-week?date=${date}&${q}`)
+    fetch(`/engine/rahu-week?date=${date}&${q}`)
       .then(r => r.json()).then(j => { if (j.success) setRahuWeek(j.data); }).catch(() => {});
   }, [date, selectedLoc]);
 
@@ -262,7 +262,7 @@ export default function App() {
           </div>
 
           <div className="text-xs text-amber-200/90 bg-black/30 px-3 py-1.5 rounded-lg border border-amber-500/30 font-mono">
-            engine.jyotisham.dgmine.in/panchang
+            jyotisham.dgmine.in/engine
           </div>
         </div>
 
@@ -777,12 +777,12 @@ export default function App() {
               <div className="bg-white rounded-2xl p-6 shadow-sm border border-amber-200 space-y-4 text-xs">
                 <h3 className="text-base font-bold text-amber-900 border-b pb-2">REST API Endpoints</h3>
                 {[
-                  ['GET /panchang/health', 'Status, ephemeris version, ayanamsha method, UTC & IST time'],
-                  ['GET /panchang/locations/search?q=मुरैना&limit=25', 'Hindi (Devanagari) & English worldwide fuzzy search + Nominatim fallback'],
-                  ['GET /panchang/daily?date=2026-12-30&lat=26.50&lon=78.00&tz=Asia/Kolkata', 'Full Drik Ganita daily Panchang, Hora (24+24), Choghadiya (8+8), Do Ghati (30), Lagna, 9 Planets, Bal, Festivals, shareText'],
-                  ['GET /panchang/rahu-week?date=2026-12-30&lat=26.50&lon=78.00&tz=Asia/Kolkata', 'Sunday–Saturday Rahu Kaal, Yamaganda & Gulika (Dual Time)'],
-                  ['GET /panchang/panchak?month=2026-12&lat=26.50&lon=78.00&tz=Asia/Kolkata', 'Monthly Moon 300°–360° Panchak scan with weekday type'],
-                  ['GET /panchang/bhadra?month=2026-12&lat=26.50&lon=78.00&tz=Asia/Kolkata', 'Monthly Vishti Karan (Bhadra) scan with Bhadra Vaas']
+                  ['GET /engine/health', 'Status, ephemeris version, ayanamsha method, UTC & IST time'],
+                  ['GET /engine/locations/search?q=मुरैना&limit=25', 'Hindi (Devanagari) & English worldwide fuzzy search + Nominatim fallback'],
+                  ['GET /engine/daily?date=2026-12-30&lat=26.50&lon=78.00&tz=Asia/Kolkata', 'Full Drik Ganita daily Panchang, Hora (24+24), Choghadiya (8+8), Do Ghati (30), Lagna, 9 Planets, Bal, Festivals, shareText'],
+                  ['GET /engine/rahu-week?date=2026-12-30&lat=26.50&lon=78.00&tz=Asia/Kolkata', 'Sunday–Saturday Rahu Kaal, Yamaganda & Gulika (Dual Time)'],
+                  ['GET /engine/panchak?month=2026-12&lat=26.50&lon=78.00&tz=Asia/Kolkata', 'Monthly Moon 300°–360° Panchak scan with weekday type'],
+                  ['GET /engine/bhadra?month=2026-12&lat=26.50&lon=78.00&tz=Asia/Kolkata', 'Monthly Vishti Karan (Bhadra) scan with Bhadra Vaas']
                 ].map(([ep, desc]) => (
                   <div key={ep} className="bg-amber-50 p-3.5 rounded-xl border border-amber-200">
                     <code className="font-mono font-bold text-amber-950 block">{ep}</code>

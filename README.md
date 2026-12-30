@@ -2,7 +2,7 @@
 
 Production-ready, zero-dummy-data **Vedic Panchang (Drik Ganita)** calculation engine powered by `astronomy-engine` (VSOP87/ELP2000-grade ephemeris), dynamic **Lahiri Chitrapaksha Ayanamsha** (`IAE / SE_SIDM_LAHIRI`), **True Lunar Nodes (Meeus Ch. 47)**, and worldwide IANA timezone resolution (`geo-tz`).
 
-- **Engine/API Base URL:** `https://engine.jyotisham.dgmine.in/panchang`
+- **Engine/API Base URL:** `https://jyotisham.dgmine.in/engine`
 - **Primary Consumer:** `https://shrisanatanam.com/vedic-astrology-&-guidance/daily-panchang`
 - **Multi-Site Ready:** Configure `ALLOWED_ORIGINS` in `.env`
 
@@ -18,12 +18,12 @@ Production-ready, zero-dummy-data **Vedic Panchang (Drik Ganita)** calculation e
 ## REST API Endpoints
 | Endpoint | Description |
 | --- | --- |
-| `GET /panchang/health` | Service status, ephemeris version, ayanamsha method, UTC & IST time |
-| `GET /panchang/locations/search?q=<query>&limit=25` | Hindi (Devanagari) & English fuzzy search + Nominatim fallback |
-| `GET /panchang/daily?date=YYYY-MM-DD&lat=...&lon=...&tz=...&name=...` | Complete daily Panchang, Hora (24+24), Choghadiya (8+8), Do Ghati (30), Lagna transitions, 9 Planets, Tarabala/Chandrabala, Festivals, ShareText |
-| `GET /panchang/rahu-week?date=YYYY-MM-DD&lat=...&lon=...&tz=...` | Sunday–Saturday Rahu Kaal, Yamaganda & Gulika (Dual Time) |
-| `GET /panchang/panchak?month=YYYY-MM&lat=...&lon=...&tz=...` | Full month scan for Moon `300°–360°` (Dhanishta 3rd pada to Revati end) |
-| `GET /panchang/bhadra?month=YYYY-MM&lat=...&lon=...&tz=...` | Full month scan for every Vishti Karan (भद्रा) + Vaas (`स्वर्ग`/`पाताल`/`मृत्यु`) |
+| `GET /engine/health` | Service status, ephemeris version, ayanamsha method, UTC & IST time |
+| `GET /engine/locations/search?q=<query>&limit=25` | Hindi (Devanagari) & English fuzzy search + Nominatim fallback |
+| `GET /engine/daily?date=YYYY-MM-DD&lat=...&lon=...&tz=...&name=...` | Complete daily Panchang, Hora (24+24), Choghadiya (8+8), Do Ghati (30), Lagna transitions, 9 Planets, Tarabala/Chandrabala, Festivals, ShareText |
+| `GET /engine/rahu-week?date=YYYY-MM-DD&lat=...&lon=...&tz=...` | Sunday–Saturday Rahu Kaal, Yamaganda & Gulika (Dual Time) |
+| `GET /engine/panchak?month=YYYY-MM&lat=...&lon=...&tz=...` | Full month scan for Moon `300°–360°` (Dhanishta 3rd pada to Revati end) |
+| `GET /engine/bhadra?month=YYYY-MM&lat=...&lon=...&tz=...` | Full month scan for every Vishti Karan (भद्रा) + Vaas (`स्वर्ग`/`पाताल`/`मृत्यु`) |
 
 ## Hostinger Git Deployment
 1. Push this repository to GitHub.
@@ -33,7 +33,7 @@ Production-ready, zero-dummy-data **Vedic Panchang (Drik Ganita)** calculation e
    - Set **Build command:** `npm install && npm run build && npm run build:server`
    - Set **Start command:** `node server.js` (or `npm start` for TypeScript via `tsx`)
    - Configure `.env` variables from `.env.example` (especially `ALLOWED_ORIGINS` and `NODE_ENV=production`).
-3. Map subdomain `engine.jyotisham.dgmine.in` to the Node.js application and enable SSL.
+3. Map subdomain `jyotisham.dgmine.in` (routing `/engine` to the Node.js application) and enable SSL.
 
 ## Verification
 ```bash

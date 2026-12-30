@@ -1978,7 +1978,7 @@ async function searchLocationsWithFallback(query, limit = 25) {
     const timer = setTimeout(() => controller.abort(), 3500);
     const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=${Math.min(10, limit)}&q=${encodeURIComponent(query.trim())}`;
     const resp = await fetch(url, {
-      headers: { "User-Agent": "JyotishamDrikPanchangEngine/3.0 (https://engine.jyotisham.dgmine.in)" },
+      headers: { "User-Agent": "JyotishamDrikPanchangEngine/3.0 (https://jyotisham.dgmine.in/engine)" },
       signal: controller.signal
     });
     clearTimeout(timer);
@@ -2245,7 +2245,7 @@ async function startServer() {
   const defaultOrigins = [
     "https://shrisanatanam.com",
     "https://www.shrisanatanam.com",
-    "https://engine.jyotisham.dgmine.in",
+    "https://jyotisham.dgmine.in",
     "http://localhost:3000",
     "http://localhost:5173"
   ];
@@ -2266,7 +2266,7 @@ async function startServer() {
     allowedHeaders: ["Content-Type", "Authorization"]
   }));
   app.use(express.json());
-  app.use("/panchang", createPanchangRouter());
+  app.use("/engine", createPanchangRouter());
   const distDir = path.join(__dirname, "dist");
   if (process.env.NODE_ENV !== "production") {
     const { createServer: createViteServer } = await import("vite");
@@ -2284,8 +2284,8 @@ async function startServer() {
     app.get("/", (_req, res) => {
       res.json({
         service: "Jyotisham Drik Panchang Calculation Engine & REST API",
-        health: "/panchang/health",
-        daily: "/panchang/daily?date=2026-12-30&lat=26.50&lon=78.00&tz=Asia/Kolkata"
+        health: "/engine/health",
+        daily: "/engine/daily?date=2026-12-30&lat=26.50&lon=78.00&tz=Asia/Kolkata"
       });
     });
   }

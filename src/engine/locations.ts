@@ -59,7 +59,7 @@ export async function searchLocationsWithFallback(query: string, limit = 25): Pr
     const timer = setTimeout(() => controller.abort(), 3500);
     const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=${Math.min(10, limit)}&q=${encodeURIComponent(query.trim())}`;
     const resp = await fetch(url, {
-      headers: { 'User-Agent': 'JyotishamDrikPanchangEngine/3.0 (https://engine.jyotisham.dgmine.in)' },
+      headers: { 'User-Agent': 'JyotishamDrikPanchangEngine/3.0 (https://jyotisham.dgmine.in/engine)' },
       signal: controller.signal
     });
     clearTimeout(timer);
